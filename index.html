@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>✅ 자취 구매 리스트</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  background: #fafaf7;
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 20px 18px 80px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.hero { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.hero .icon { font-size: 38px; line-height: 1; }
+.hero h1 { font-size: 28px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.5px; }
+.hero .sub { color: #888; font-size: 13px; }
+.address { background: #fff8d6; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.55; border-left: 3px solid #f1c40f; }
+.address b { font-weight: 700; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat { background: #fff; border: 1px solid #ececea; border-radius: 12px; padding: 12px 14px; }
+.stat .label { font-size: 11.5px; color: #999; letter-spacing: 0.2px; margin-bottom: 4px; font-weight: 600; }
+.stat .value { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+.stat .sub { font-size: 11.5px; color: #aaa; margin-top: 2px; }
+.stat .bar { height: 4px; background: #f0efed; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.stat .bar > div { height: 100%; background: linear-gradient(90deg, #6db97a, #4ea65e); transition: width 0.4s; }
+
+.filterbar { position: sticky; top: 0; background: rgba(250, 250, 247, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 5; padding: 10px 0; border-bottom: 1px solid #efefec; margin-bottom: 16px; }
+.filterbar .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.filterbar .row:last-child { margin-bottom: 0; }
+.filterbar .label { font-size: 11.5px; color: #888; font-weight: 700; margin-right: 4px; min-width: 38px; }
+.chip { border: 1px solid #e2e1de; background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; cursor: pointer; user-select: none; transition: all 0.12s; display: inline-flex; align-items: center; gap: 4px; }
+.chip:hover { background: #f5f4f1; }
+.chip.active { background: #2b2b2b; color: #fff; border-color: #2b2b2b; }
+.chip .count { font-size: 10.5px; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.chip[data-color="red"].active { background: #d75f5f; border-color: #d75f5f; }
+.chip[data-color="orange"].active { background: #e09748; border-color: #e09748; }
+.chip[data-color="gray"].active { background: #6e6e6e; border-color: #6e6e6e; }
+.chip[data-color="brown"].active { background: #976040; border-color: #976040; }
+.chip[data-color="yellow"].active { background: #d4a72c; border-color: #d4a72c; }
+.chip[data-color="default"].active { background: #4a4a4a; border-color: #4a4a4a; }
+.chip[data-color="pink"].active { background: #de64a8; border-color: #de64a8; }
+.chip[data-color="blue"].active { background: #5491d6; border-color: #5491d6; }
+.chip[data-color="green"].active { background: #5ca866; border-color: #5ca866; }
+.chip[data-color="purple"].active { background: #9a6cd6; border-color: #9a6cd6; }
+.chip[data-color="hidden"].active { background: #aaa; border-color: #aaa; }
+.search { flex: 1; min-width: 140px; border: 1px solid #e2e1de; background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 13px; outline: none; }
+.search:focus { border-color: #888; }
+
+.viewtoggle { display: inline-flex; background: #efeeea; border-radius: 8px; padding: 2px; font-size: 12.5px; }
+.viewtoggle button { border: none; background: transparent; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; color: #666; }
+.viewtoggle button.active { background: #fff; color: #222; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+.group { margin-bottom: 22px; }
+.group h2 { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.3px; }
+.group h2 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.group h2 .meta { font-size: 11.5px; color: #999; font-weight: 600; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.items { background: #fff; border: 1px solid #ececea; border-radius: 12px; overflow: hidden; }
+.item { display: grid; grid-template-columns: 24px 1fr 100px; gap: 10px; padding: 12px 14px; align-items: center; border-bottom: 1px solid #f5f4f1; font-size: 14px; transition: background 0.12s; min-height: 60px; }
+.item:last-child { border-bottom: none; }
+.item:hover { background: #fcfbf8; }
+.item.done { opacity: 0.55; }
+.item.done .name { text-decoration: line-through; color: #888; }
+.item .check { width: 18px; height: 18px; border: 1.5px solid #ccc; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: #fff; flex-shrink: 0; transition: all 0.15s; }
+.item .check.checked { background: #4ea65e; border-color: #4ea65e; color: #fff; }
+.item .check.checked::after { content: "✓"; font-size: 13px; font-weight: 700; }
+.item .body { min-width: 0; }
+.item .name { font-weight: 600; font-size: 14.5px; margin-bottom: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .meta { font-size: 11.5px; color: #999; display: flex; gap: 8px; flex-wrap: wrap; }
+.item .meta .note { color: #c2956a; font-style: italic; }
+.item .price { font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; color: #555; white-space: nowrap; text-align: right; }
+.item .price.empty { color: #bbb; font-weight: 600; font-style: normal; }
+.tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.tag-shop[data-c="red"]    { background: #fbe6e6; color: #a93a3a; }
+.tag-shop[data-c="orange"] { background: #fdeed5; color: #a76413; }
+.tag-shop[data-c="gray"]   { background: #ececea; color: #555; }
+.tag-shop[data-c="brown"]  { background: #ede0d6; color: #7a4922; }
+.tag-shop[data-c="yellow"] { background: #fbf0c4; color: #8a6900; }
+.tag-shop[data-c="default"]{ background: #e8e8e6; color: #444; }
+.tag-room[data-c="pink"]   { background: #fbe2ee; color: #a8327d; }
+.tag-room[data-c="blue"]   { background: #d8e9fa; color: #2c609d; }
+.tag-room[data-c="green"]  { background: #d8efd9; color: #2f7a36; }
+.tag-room[data-c="purple"] { background: #e9dffb; color: #6c40b0; }
+.tag-room[data-c="yellow"] { background: #fbf0c4; color: #8a6900; }
+.tag-who[data-c="gray"]    { background: #ededeb; color: #555; }
+.tag-who[data-c="yellow"]  { background: #fbf0c4; color: #8a6900; }
+.dot[data-c="pink"]   { background: #de64a8; }
+.dot[data-c="blue"]   { background: #5491d6; }
+.dot[data-c="green"]  { background: #5ca866; }
+.dot[data-c="purple"] { background: #9a6cd6; }
+.dot[data-c="yellow"] { background: #e0bf3a; }
+.dot[data-c="red"]    { background: #d75f5f; }
+.dot[data-c="orange"] { background: #e09748; }
+.dot[data-c="gray"]   { background: #888; }
+.dot[data-c="brown"]  { background: #976040; }
+.dot[data-c="default"]{ background: #4a4a4a; }
+
+.empty { text-align: center; padding: 40px 20px; color: #aaa; font-size: 13px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2b2b2b; color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: all 0.2s; pointer-events: none; z-index: 100; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.bring { background: #fff5f5; border: 1px solid #f4d8d8; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+.bring h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #a93a3a; display: flex; align-items: center; gap: 6px; }
+.bring ul { margin: 0; padding-left: 22px; font-size: 13.5px; line-height: 1.7; color: #555; }
+.bring ul li::marker { color: #d99a9a; }
+
+.notice { background: #eef4ff; border: 1px solid #cfdcf3; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; color: #4a6390; line-height: 1.55; }
+.notice a { color: #2c609d; text-decoration: none; font-weight: 600; }
+
+.settings { background: #fff; border: 1px solid #ececea; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.settings .head { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.settings .head .title { font-size: 13.5px; font-weight: 700; }
+.settings .head .status { font-size: 11.5px; color: #999; margin-left: auto; font-variant-numeric: tabular-nums; }
+.settings .head .arrow { color: #aaa; transition: transform 0.2s; }
+.settings.open .head .arrow { transform: rotate(90deg); }
+.settings .body { display: none; padding-top: 12px; border-top: 1px solid #f0efed; margin-top: 10px; }
+.settings.open .body { display: block; }
+.settings .field { margin-bottom: 10px; }
+.settings .field label { display: block; font-size: 11.5px; color: #888; font-weight: 700; margin-bottom: 4px; }
+.settings .field input { width: 100%; border: 1px solid #ddd; border-radius: 6px; padding: 7px 10px; font-size: 13px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; outline: none; background: #fafaf7; }
+.settings .field input:focus { border-color: #888; background: #fff; }
+.settings .field .hint { font-size: 11px; color: #aaa; margin-top: 3px; }
+.settings .field .hint a { color: #2c609d; text-decoration: none; }
+.settings .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.settings .btn { border: 1px solid #ddd; background: #fff; padding: 6px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.12s; }
+.settings .btn:hover { background: #f5f4f1; }
+.settings .btn.primary { background: #2b2b2b; color: #fff; border-color: #2b2b2b; }
+.settings .btn.primary:hover { background: #444; }
+.settings .btn.danger { color: #c45454; }
+.settings .syncdot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; display: inline-block; }
+.settings .syncdot.ok { background: #6db97a; }
+.settings .syncdot.err { background: #d75f5f; }
+.settings .syncdot.loading { background: #e0bf3a; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+@media (max-width: 600px) {
+  body { padding: 14px 12px 60px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .hero h1 { font-size: 22px; }
+  .hero .icon { font-size: 30px; }
+  .item { grid-template-columns: 22px 1fr 80px; gap: 8px; padding: 11px 12px; min-height: 56px; }
+  .item .price { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="icon">✅</div>
+  <div>
+    <h1>자취 구매 리스트</h1>
+    <div class="sub">로컬 저장 · 체크 상태는 이 브라우저에 보관돼요</div>
+  </div>
+</div>
+
+<div class="address">
+  📍 <b>월평동1330</b><br>
+  대전광역시 서구 월평새뜸로8번길 35-9 (월평동) 강촌빌라 202호
+</div>
+
+<div class="settings" id="settings">
+  <div class="head" onclick="document.getElementById('settings').classList.toggle('open')">
+    <span class="syncdot" id="syncdot"></span>
+    <span class="title">⚙️ 노션 연동 설정</span>
+    <span class="status" id="syncstatus">설정 필요</span>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="body">
+    <div class="field">
+      <label>Notion API 토큰 (Internal Integration Secret)</label>
+      <input type="password" id="cfg-token" placeholder="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      <div class="hint"><a href="https://www.notion.so/profile/integrations" target="_blank">notion.so/profile/integrations</a> 에서 새 인티그레이션 만들고 토큰 복사 → 노션 페이지 우측 상단 ⋯ → 연결 → 인티그레이션 추가 必</div>
+    </div>
+    <div class="field">
+      <label>데이터베이스 ID</label>
+      <input type="text" id="cfg-db" placeholder="befaaf0946c3453387aaea53c918b72b" autocomplete="off" />
+      <div class="hint">DB URL의 <code>?v=</code> 앞 32자 — 예: notion.so/<b>befaaf0946c3453387aaea53c918b72b</b>?v=...</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="btn-save">저장 & 동기화</button>
+      <button class="btn" id="btn-refresh">새로고침</button>
+      <button class="btn danger" id="btn-clear">초기화</button>
+    </div>
+    <div class="hint" style="margin-top:10px; padding:8px 10px; background:#fffbe7; border-radius:6px; color:#8a6900;">
+      🔒 토큰은 이 브라우저의 localStorage에만 저장돼요. 다른 사람과 컴퓨터를 공유하면 로그아웃 후 초기화 권장.
+    </div>
+  </div>
+</div>
+
+<div class="bring">
+  <h3>🧳 가윤이 가져갈 용품</h3>
+  <ul>
+    <li>파스타면</li>
+    <li>음식물처리기</li>
+    <li>창문형 에어컨</li>
+    <li>간장 등 상온소스 → 새거많음</li>
+  </ul>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">전체 아이템</div>
+    <div class="value" id="stat-total">–</div>
+    <div class="sub" id="stat-total-sub">&nbsp;</div>
+  </div>
+  <div class="stat">
+    <div class="label">구매 완료</div>
+    <div class="value" id="stat-done">–</div>
+    <div class="bar"><div id="stat-bar" style="width:0"></div></div>
+  </div>
+  <div class="stat">
+    <div class="label">남은 비용</div>
+    <div class="value" id="stat-remaining">–</div>
+    <div class="sub" id="stat-remaining-sub">&nbsp;</div>
+  </div>
+  <div class="stat">
+    <div class="label">총 비용</div>
+    <div class="value" id="stat-total-cost">–</div>
+    <div class="sub" id="stat-cost-sub">예상 합계</div>
+  </div>
+</div>
+
+<div class="filterbar">
+  <div class="row">
+    <span class="label">구분</span>
+    <div id="who-filters"></div>
+    <div style="flex:1"></div>
+    <div class="viewtoggle" id="view-toggle">
+      <button class="active" data-view="room">사용도별</button>
+      <button data-view="shop">구매처별</button>
+      <button data-view="all">전체</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="label">사용도</span>
+    <div id="room-filters" style="display:flex; gap:6px; flex-wrap: wrap;"></div>
+  </div>
+  <div class="row">
+    <span class="label">구매처</span>
+    <div id="shop-filters" style="display:flex; gap:6px; flex-wrap: wrap;"></div>
+  </div>
+  <div class="row">
+    <span class="label">상태</span>
+    <div id="state-filters" style="display:flex; gap:6px; flex-wrap: wrap;"></div>
+    <input class="search" id="search" placeholder="🔍 항목 검색…" />
+  </div>
+</div>
+
+<div id="content"><div class="empty">⚙️ 위 설정에서 노션 토큰과 DB ID를 입력해주세요</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== Data snapshot fallback (used if API fails / no config) ==========
+const FALLBACK_ITEMS = [
+  {url:"https://www.notion.so/05fb885980a14307ac01ad50bbc02470","구매처":"쿠팡","사용도":"화장실","구분":"가윤","비고":"","구매 완료":"__NO__","가격":11460,"항목":"팬티라이너"},
+  {url:"https://www.notion.so/ac1de92eed954b8483d113736fd8b166","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":11990,"항목":"화장지"},
+  {url:"https://www.notion.so/8e909e9fd9fa44649703166659167af0","구매처":"쿠팡","사용도":"화장실","구분":"가윤","비고":"","구매 완료":"__NO__","가격":19710,"항목":"트리트먼트"},
+  {url:"https://www.notion.so/44209d4c0e8d4c7cbc8bbb0d94214c17","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":29700,"항목":"수건"},
+  {url:"https://www.notion.so/1aba725fe6f1427caf48a5832b2edb7e","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":13790,"항목":"샴푸"},
+  {url:"https://www.notion.so/fd8ff67e39824c6d89ed5967c12ebd6c","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":69600,"항목":"탐폰2"},
+  {url:"https://www.notion.so/10b9af03f784452d996d8553acefc81e","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":68820,"항목":"탐폰1"},
+  {url:"https://www.notion.so/f93507b074c745b2b4868506d207b9c1","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":5060,"항목":"통밀식빵"},
+  {url:"https://www.notion.so/a6e11a170b244c0e93ea9f61c759526d","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":12800,"항목":"딸기잼"},
+  {url:"https://www.notion.so/645da55fba6b4c3bb1a380dc0d3312b0","구매처":"쿠팡","사용도":"주방","구분":"가윤","비고":"","구매 완료":"__NO__","가격":27600,"항목":"두유"},
+  {url:"https://www.notion.so/8051d06368e4490f8e39af6ae1f00be6","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":3820,"항목":"치약"},
+  {url:"https://www.notion.so/a714cac5f05d486d95a07b4d0a9efb54","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":5900,"항목":"얼굴 스펀지"},
+  {url:"https://www.notion.so/297429e84ce84ad38709a82e865446b7","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":3030,"항목":"냄비 받침"},
+  {url:"https://www.notion.so/d0217512ddf84fbcabf9536957476e25","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":20520,"항목":"도마"},
+  {url:"https://www.notion.so/ba9bd8d077ce43a3a25cc922ca9aef59","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":2710,"항목":"후크 집게"},
+  {url:"https://www.notion.so/375c4e886f204359872941a31b753077","구매처":"쿠팡","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":5690,"항목":"실리콘 스퀴시"},
+  {url:"https://www.notion.so/e554ab58daf24cc19fbf5f1375d9661f","구매처":"쿠팡","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":39300,"항목":"물티슈"},
+  {url:"https://www.notion.so/fbee47bfee5741a187ad2cb37e9964db","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":10800,"항목":"주방가위"},
+  {url:"https://www.notion.so/19710f68ab5e49a78a7399068ed82b33","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":8460,"항목":"수저 5인세트"},
+  {url:"https://www.notion.so/6926206609ef445aa397afd5f7faceb3","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":100450,"항목":"전자레인지"},
+  {url:"https://www.notion.so/2d73a8a3586643e1b8426d1b5dee5371","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":71730,"항목":"전기밥솥"},
+  {url:"https://www.notion.so/e8737162805d4bbcb6cdc2f298e32bab","구매처":"쿠팡","사용도":"화장실","구분":"함께","비고":"","구매 완료":"__NO__","가격":7800,"항목":"욕실 실내화"},
+  {url:"https://www.notion.so/c47624de18d34ea79a36fe4730ce09bc","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":10400,"항목":"나무 조리도구 4종"},
+  {url:"https://www.notion.so/f8b42957f3174de28cc42d0f8972f099","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":7900,"항목":"파스타 쿠커"},
+  {url:"https://www.notion.so/83bfc7233d174f05868fbacb35aa7a09","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":10720,"항목":"도시락김"},
+  {url:"https://www.notion.so/83fce3875a274fe4a759e55a57618216","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":24670,"항목":"오뚜기 3분 소스"},
+  {url:"https://www.notion.so/52f38c2d33884a498188207561bd1088","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":31200,"항목":"실온 닭가슴살"},
+  {url:"https://www.notion.so/5c13cf95baaf43bd836247460c75272c","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":7430,"항목":"위생랩"},
+  {url:"https://www.notion.so/248b45f77a7840c2819dc56b553d0c1f","구매처":"쿠팡","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":3900,"항목":"먼지제거 스퀴지"},
+  {url:"https://www.notion.so/77b092c99f114a1eb9985389a9f7d4cf","구매처":"쿠팡","사용도":"청소","구분":"함께","비고":"보류할지 고민중","구매 완료":"__NO__","가격":14190,"항목":"스크럽데디 수세미"},
+  {url:"https://www.notion.so/305c254aebac45dc81df3139028204d0","구매처":"쿠팡","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":9420,"항목":"스팸 마일드"},
+  {url:"https://www.notion.so/2cfe426c94844e3c8754031b3e961f69","구매처":"쿠팡","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__NO__","가격":28900,"항목":"마우스패드"},
+  {url:"https://www.notion.so/64843a17a4834c8595faee0ce667474d","구매처":"아빠 거래처","사용도":"작업실","구분":"가윤","비고":"길이 재고 사야 될 듯","구매 완료":"__NO__","가격":null,"항목":"멀티탭"},
+  {url:"https://www.notion.so/78211f3c997d4b15866b2f2a8e2f087b","구매처":"아빠 거래처","사용도":"화장실","구분":null,"비고":"","구매 완료":"__NO__","가격":null,"항목":"타일"},
+  {url:"https://www.notion.so/7fc83eb9ec814184ae1cb41019812fb7","구매처":"쿠팡","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__NO__","가격":null,"항목":"마우스 장패드"},
+  {url:"https://www.notion.so/69942be04abd40acaf8dc99d206fa33d","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":299000,"항목":"모니터 34인치"},
+  {url:"https://www.notion.so/8f01c4aa38e74e96bbb41fe2c2885aee","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":42800,"항목":"탁상용 선풍기"},
+  {url:"https://www.notion.so/7c92f229d74740cbb35da3d755be01cb","구매처":"오늘의집","사용도":"작업실","구분":null,"비고":"","구매 완료":"__YES__","가격":53910,"항목":"빈티지 장스탠드 조명"},
+  {url:"https://www.notion.so/3a8fb46490da4e77ab55c446d7a351c0","구매처":"오늘의집","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":50350,"항목":"철제 가림막 메모판"},
+  {url:"https://www.notion.so/9f148f7e94934c2f8c84af2798f4be0b","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":299000,"항목":"모니터암"},
+  {url:"https://www.notion.so/099cde33fa784930945d894612d709b8","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":2000,"항목":"스트랩 케이블 타이"},
+  {url:"https://www.notion.so/b225457d43db48d6b66a4b47de5cedf9","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":246000,"항목":"책상"},
+  {url:"https://www.notion.so/9ed3663836e84acbbc3178e75cf9bf44","구매처":"네이버쇼핑","사용도":"작업실","구분":"가윤","비고":"","구매 완료":"__YES__","가격":254000,"항목":"의자"},
+  {url:"https://www.notion.so/d5806c6eb58447a4a6576834a03f231a","구매처":"중고거래","사용도":"주방","구분":"함께","비고":"길이 재고 바로 주문","구매 완료":"__NO__","가격":null,"항목":"냉장고"},
+  {url:"https://www.notion.so/a99b5b5139a345efa83672979fef90d8","구매처":"다이소","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"마스크"},
+  {url:"https://www.notion.so/15275cab0cdc421f8c718551b06e06de","구매처":"다이소","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"매직스펀지"},
+  {url:"https://www.notion.so/02201eb64df54030bc10ad62970c8c9e","구매처":"다이소","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"작은 돌돌이"},
+  {url:"https://www.notion.so/f24439c299dc4acaa809501639dd48e5","구매처":"다이소","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"막대걸레"},
+  {url:"https://www.notion.so/25cdc0f0c16f478895f19f0af4e3b12e","구매처":"다이소","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"청소포"},
+  {url:"https://www.notion.so/eedb71b8378842dc9ccc877a5ffadcc5","구매처":"다이소","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"밀폐용기"},
+  {url:"https://www.notion.so/20ac6197c82840c399e77e3010fa7ef2","구매처":"다이소","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"그릇세트"},
+  {url:"https://www.notion.so/c0be4fea8a8f46e0823c34b195e98b6a","구매처":"다이소","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"종이호일"},
+  {url:"https://www.notion.so/155fdc65ef994fbc9490f46a3992278d","구매처":"다이소","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"칼"},
+  {url:"https://www.notion.so/e23516109dbe4b8e88fd6cd8a0c56f93","구매처":"다이소","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"컵"},
+  {url:"https://www.notion.so/a42508ffc5fb4fd78e6b662adeb7f82d","구매처":"마트","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"수세미"},
+  {url:"https://www.notion.so/cf3bd4c553834efbaf94dcad8db107a4","구매처":"마트","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"니트랄장갑"},
+  {url:"https://www.notion.so/7ecc50b4bc2b40f1a573d44d04d16aa5","구매처":"마트","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"고무장갑"},
+  {url:"https://www.notion.so/269e92e08e4140a49ce20d6a24005877","구매처":"마트","사용도":"주방","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"목장갑"},
+  {url:"https://www.notion.so/b1ce954aac56492dbf5145453ec00174","구매처":"마트","사용도":"청소","구분":"함께","비고":"","구매 완료":"__NO__","가격":null,"항목":"쓰레기봉투"}
+];
+
+const SHOP_COLOR = { "다이소":"red","마트":"orange","쿠팡":"gray","중고거래":"brown","아빠 거래처":"yellow","네이버쇼핑":"default","오늘의집":"default" };
+const ROOM_COLOR = { "작업실":"pink","화장실":"blue","주방":"green","침실":"purple","청소":"yellow" };
+const WHO_COLOR = { "함께":"gray","가윤":"yellow" };
+const ROOM_ORDER = ["주방","화장실","청소","작업실","침실"];
+const SHOP_ORDER = ["쿠팡","다이소","마트","중고거래","네이버쇼핑","오늘의집","아빠 거래처"];
+
+const PREF_KEY = "jachui_prefs_v1";
+const CFG_KEY = "jachui_notion_cfg_v1";
+
+const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; } })();
+let config = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch { return {}; } })();
+
+let items = []; // Loaded from Notion API
+let lastSync = null;
+
+let view = savedPrefs.view || "room";
+let filters = {
+  who: savedPrefs.who || "all",
+  rooms: savedPrefs.rooms || [],
+  shops: savedPrefs.shops || [],
+  state: savedPrefs.state || "all",
+  search: ""
+};
+
+function savePrefs() {
+  localStorage.setItem(PREF_KEY, JSON.stringify({ view, who: filters.who, rooms: filters.rooms, shops: filters.shops, state: filters.state }));
+}
+function saveConfig() {
+  localStorage.setItem(CFG_KEY, JSON.stringify(config));
+}
+
+// ========== Notion API ==========
+const NOTION_VERSION = "2022-06-28";
+
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById("syncdot");
+  const status = document.getElementById("syncstatus");
+  dot.className = "syncdot " + (state || "");
+  status.textContent = msg;
+}
+
+function getPlainText(rt) { return (rt || []).map(t => t.plain_text || "").join(""); }
+
+function transformNotionPage(p) {
+  const props = p.properties || {};
+  const get = (name) => props[name];
+  return {
+    url: p.url || "https://www.notion.so/" + (p.id || "").replace(/-/g, ""),
+    "항목": getPlainText(get("항목")?.title),
+    "구매처": get("구매처")?.select?.name || null,
+    "사용도": get("사용도")?.select?.name || null,
+    "구분": get("구분")?.select?.name || null,
+    "비고": getPlainText(get("비고")?.rich_text),
+    "구매 완료": get("구매 완료")?.checkbox ? "__YES__" : "__NO__",
+    "가격": get("가격")?.number ?? null
+  };
+}
+
+async function fetchFromNotion() {
+  if (!config.token || !config.dbId) {
+    setSyncStatus("err", "설정 필요");
+    return;
+  }
+  setSyncStatus("loading", "동기화 중…");
+  try {
+    let allResults = [];
+    let cursor = undefined;
+    let hasMore = true;
+    while (hasMore) {
+      const body = { page_size: 100 };
+      if (cursor) body.start_cursor = cursor;
+      const res = await fetch(`https://api.notion.com/v1/databases/${config.dbId}/query`, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + config.token,
+          "Notion-Version": NOTION_VERSION,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      allResults = allResults.concat(data.results || []);
+      hasMore = data.has_more;
+      cursor = data.next_cursor;
+    }
+    items = allResults.map(transformNotionPage);
+    lastSync = new Date();
+    setSyncStatus("ok", "동기화 완료 · " + lastSync.toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"}));
+    render();
+    showToast(`✓ ${items.length}개 항목 불러옴`);
+  } catch (e) {
+    setSyncStatus("err", "에러: " + (e.message || e));
+    showToast("⚠️ " + (e.message || e));
+    if (!items.length) {
+      // Use fallback so the page isn't empty on first failure
+      items = FALLBACK_ITEMS.map(it => ({...it}));
+      render();
+    }
+  }
+}
+
+async function updateNotionCheckbox(item, checked) {
+  if (!config.token) throw new Error("토큰이 설정되지 않음");
+  const pageId = (item.url || "").split("/").pop().replace(/-/g, "");
+  const res = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
+    method: "PATCH",
+    headers: {
+      "Authorization": "Bearer " + config.token,
+      "Notion-Version": NOTION_VERSION,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ properties: { "구매 완료": { checkbox: checked } } })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+}
+
+const fmtWon = (n) => n == null ? "" : "₩" + Math.round(n).toLocaleString("ko-KR");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+async function toggleItem(item) {
+  const newVal = item["구매 완료"] === "__YES__" ? "__NO__" : "__YES__";
+  const oldVal = item["구매 완료"];
+  item["구매 완료"] = newVal;
+  render();
+  if (config.token) {
+    try {
+      await updateNotionCheckbox(item, newVal === "__YES__");
+      showToast(newVal === "__YES__" ? "✓ 노션에 반영됨" : "↺ 미완료로 변경됨");
+    } catch (e) {
+      // rollback
+      item["구매 완료"] = oldVal;
+      render();
+      showToast("⚠️ 저장 실패: " + (e.message || e));
+    }
+  } else {
+    showToast("⚠️ 노션 토큰을 먼저 설정해주세요");
+    item["구매 완료"] = oldVal;
+    render();
+  }
+}
+
+function getFiltered() {
+  return items.filter(it => {
+    if (filters.who !== "all" && it["구분"] !== filters.who) return false;
+    if (filters.rooms.length && !filters.rooms.includes(it["사용도"])) return false;
+    if (filters.shops.length && !filters.shops.includes(it["구매처"])) return false;
+    const done = it["구매 완료"] === "__YES__";
+    if (filters.state === "open" && done) return false;
+    if (filters.state === "done" && !done) return false;
+    if (filters.search && !(it["항목"] || "").toLowerCase().includes(filters.search.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderStats() {
+  const all = items.filter(it => filters.who === "all" || it["구분"] === filters.who);
+  const total = all.length;
+  const done = all.filter(it => it["구매 완료"] === "__YES__").length;
+  const totalCost = all.reduce((s, it) => s + (it["가격"] || 0), 0);
+  const remainingCost = all.filter(it => it["구매 완료"] !== "__YES__").reduce((s, it) => s + (it["가격"] || 0), 0);
+
+  document.getElementById("stat-total").textContent = total + "개";
+  document.getElementById("stat-total-sub").textContent = (filters.who === "all" ? "함께+가윤" : filters.who) + " 기준";
+  document.getElementById("stat-done").textContent = done + " / " + total;
+  document.getElementById("stat-bar").style.width = total ? ((done / total) * 100) + "%" : "0";
+  document.getElementById("stat-remaining").textContent = fmtWon(remainingCost);
+  document.getElementById("stat-remaining-sub").textContent = (total - done) + "개 남음";
+  document.getElementById("stat-total-cost").textContent = fmtWon(totalCost);
+}
+
+function renderFilterChips() {
+  const whoEl = document.getElementById("who-filters");
+  const whoOpts = [["all","전체"],["함께","함께"],["가윤","가윤"]];
+  whoEl.innerHTML = whoOpts.map(([v,l]) => {
+    const c = v === "all" ? "hidden" : WHO_COLOR[v];
+    return `<button class="chip ${filters.who===v?"active":""}" data-color="${c}" data-who="${v}">${l}</button>`;
+  }).join(" ");
+  whoEl.querySelectorAll("button").forEach(b => b.onclick = () => { filters.who = b.dataset.who; savePrefs(); render(); });
+
+  // 사용도 chips with counts
+  const roomEl = document.getElementById("room-filters");
+  const roomCounts = {};
+  items.forEach(it => {
+    if (filters.who !== "all" && it["구분"] !== filters.who) return;
+    if (it["사용도"]) roomCounts[it["사용도"]] = (roomCounts[it["사용도"]] || 0) + 1;
+  });
+  const rooms = ROOM_ORDER.filter(r => roomCounts[r]);
+  roomEl.innerHTML = rooms.map(r => {
+    const c = ROOM_COLOR[r] || "default";
+    const active = filters.rooms.includes(r);
+    return `<button class="chip ${active?"active":""}" data-color="${c}" data-room="${r}">${r}<span class="count">${roomCounts[r]}</span></button>`;
+  }).join(" ");
+  roomEl.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const r = b.dataset.room;
+    if (filters.rooms.includes(r)) filters.rooms = filters.rooms.filter(x => x !== r);
+    else filters.rooms = [...filters.rooms, r];
+    savePrefs(); render();
+  });
+
+  const shopEl = document.getElementById("shop-filters");
+  const shopCounts = {};
+  items.forEach(it => {
+    if (filters.who !== "all" && it["구분"] !== filters.who) return;
+    if (it["구매처"]) shopCounts[it["구매처"]] = (shopCounts[it["구매처"]] || 0) + 1;
+  });
+  const shops = SHOP_ORDER.filter(s => shopCounts[s]);
+  shopEl.innerHTML = shops.map(s => {
+    const c = SHOP_COLOR[s] || "default";
+    const active = filters.shops.includes(s);
+    return `<button class="chip ${active?"active":""}" data-color="${c}" data-shop="${s}">${s}<span class="count">${shopCounts[s]}</span></button>`;
+  }).join(" ");
+  shopEl.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const s = b.dataset.shop;
+    if (filters.shops.includes(s)) filters.shops = filters.shops.filter(x => x !== s);
+    else filters.shops = [...filters.shops, s];
+    savePrefs(); render();
+  });
+
+  const stateEl = document.getElementById("state-filters");
+  const opts = [["all","전체"],["open","남은것만"],["done","완료만"]];
+  stateEl.innerHTML = opts.map(([v,l]) =>
+    `<button class="chip ${filters.state===v?"active":""}" data-color="hidden" data-state="${v}">${l}</button>`
+  ).join(" ");
+  stateEl.querySelectorAll("button").forEach(b => b.onclick = () => { filters.state = b.dataset.state; savePrefs(); render(); });
+
+  document.querySelectorAll("#view-toggle button").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === view);
+    b.onclick = () => { view = b.dataset.view; savePrefs(); render(); };
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderItem(it) {
+  const done = it["구매 완료"] === "__YES__";
+  const shop = it["구매처"];
+  const room = it["사용도"];
+  const who = it["구분"];
+  const note = it["비고"];
+  const price = it["가격"];
+
+  const shopTag = shop ? `<span class="tag tag-shop" data-c="${SHOP_COLOR[shop]||'default'}">${shop}</span>` : "";
+  const roomTag = (view !== "room" && room) ? `<span class="tag tag-room" data-c="${ROOM_COLOR[room]||'default'}">${room}</span>` : "";
+  const whoTag = (filters.who === "all" && who) ? `<span class="tag tag-who" data-c="${WHO_COLOR[who]||'gray'}">${who}</span>` : "";
+  const noteEl = note ? `<span class="note">💬 ${escapeHtml(note)}</span>` : "";
+
+  const div = document.createElement("div");
+  div.className = "item" + (done ? " done" : "");
+  div.innerHTML = `
+    <div class="check ${done?"checked":""}" role="checkbox" aria-checked="${done}"></div>
+    <div class="body">
+      <div class="name">${escapeHtml(it["항목"]||"(이름 없음)")}</div>
+      <div class="meta">${shopTag} ${roomTag} ${whoTag} ${noteEl}</div>
+    </div>
+    <div class="price ${price==null?"empty":""}">${price==null?"가격 미정":fmtWon(price)}</div>
+  `;
+  div.querySelector(".check").addEventListener("click", () => toggleItem(it));
+  return div;
+}
+
+function groupBy(list, key) {
+  const out = {};
+  list.forEach(it => {
+    const k = it[key] || "(미지정)";
+    (out[k] = out[k] || []).push(it);
+  });
+  return out;
+}
+
+function render() {
+  renderFilterChips();
+  renderStats();
+
+  const cont = document.getElementById("content");
+  const filtered = getFiltered();
+
+  if (!items.length) {
+    cont.innerHTML = '<div class="empty">⚙️ 위 설정에서 노션 토큰과 DB ID를 입력해주세요</div>';
+    return;
+  }
+  if (!filtered.length) {
+    cont.innerHTML = '<div class="empty">조건에 맞는 항목이 없어요 🔍</div>';
+    return;
+  }
+  cont.innerHTML = "";
+
+  if (view === "all") {
+    const sec = document.createElement("div");
+    sec.className = "group";
+    const sumPrice = filtered.reduce((s, it) => s + (it["가격"] || 0), 0);
+    sec.innerHTML = `<h2>전체 (${filtered.length}개) <span class="meta">${fmtWon(sumPrice)}</span></h2><div class="items"></div>`;
+    const itemsEl = sec.querySelector(".items");
+    filtered.sort((a, b) => {
+      const ad = a["구매 완료"] === "__YES__" ? 1 : 0;
+      const bd = b["구매 완료"] === "__YES__" ? 1 : 0;
+      if (ad !== bd) return ad - bd;
+      return (a["항목"] || "").localeCompare(b["항목"] || "");
+    });
+    filtered.forEach(it => itemsEl.appendChild(renderItem(it)));
+    cont.appendChild(sec);
+    return;
+  }
+
+  const groupKey = view === "room" ? "사용도" : "구매처";
+  const order = view === "room" ? ROOM_ORDER : SHOP_ORDER;
+  const groups = groupBy(filtered, groupKey);
+  const keys = order.filter(k => groups[k]);
+  Object.keys(groups).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+
+  keys.forEach(k => {
+    const list = groups[k];
+    const sec = document.createElement("div");
+    sec.className = "group";
+    const colorMap = view === "room" ? ROOM_COLOR : SHOP_COLOR;
+    const c = colorMap[k] || "default";
+    const sumPrice = list.reduce((s, it) => s + (it["가격"] || 0), 0);
+    const doneN = list.filter(it => it["구매 완료"] === "__YES__").length;
+    sec.innerHTML = `<h2><span class="dot" data-c="${c}"></span>${escapeHtml(k)} <span style="color:#bbb;font-weight:600;font-size:12px;">(${doneN}/${list.length})</span> <span class="meta">${fmtWon(sumPrice)}</span></h2><div class="items"></div>`;
+    const itemsEl = sec.querySelector(".items");
+    list.sort((a, b) => {
+      const ad = a["구매 완료"] === "__YES__" ? 1 : 0;
+      const bd = b["구매 완료"] === "__YES__" ? 1 : 0;
+      if (ad !== bd) return ad - bd;
+      return (a["항목"] || "").localeCompare(b["항목"] || "");
+    });
+    list.forEach(it => itemsEl.appendChild(renderItem(it)));
+    cont.appendChild(sec);
+  });
+}
+
+document.getElementById("search").addEventListener("input", (e) => {
+  filters.search = e.target.value;
+  render();
+});
+
+// ========== Settings panel handlers ==========
+function loadConfigToInputs() {
+  document.getElementById("cfg-token").value = config.token || "";
+  document.getElementById("cfg-db").value = config.dbId || "";
+}
+
+document.getElementById("btn-save").onclick = async () => {
+  const token = document.getElementById("cfg-token").value.trim();
+  let dbId = document.getElementById("cfg-db").value.trim();
+  // Extract DB ID from full URL if pasted
+  const m = dbId.match(/([a-f0-9]{32})/i);
+  if (m) dbId = m[1];
+  if (!token || !dbId) { showToast("⚠️ 토큰과 DB ID 모두 입력해주세요"); return; }
+  config = { token, dbId };
+  saveConfig();
+  document.getElementById("settings").classList.remove("open");
+  await fetchFromNotion();
+};
+document.getElementById("btn-refresh").onclick = () => fetchFromNotion();
+document.getElementById("btn-clear").onclick = () => {
+  if (!confirm("토큰과 DB ID를 초기화할까요?")) return;
+  config = {};
+  localStorage.removeItem(CFG_KEY);
+  loadConfigToInputs();
+  setSyncStatus("", "설정 필요");
+  items = [];
+  document.getElementById("content").innerHTML = '<div class="empty">⚙️ 위 설정에서 노션 토큰과 DB ID를 입력해주세요</div>';
+  showToast("초기화됨");
+};
+
+// ========== Boot ==========
+loadConfigToInputs();
+if (config.token && config.dbId) {
+  fetchFromNotion();
+} else {
+  document.getElementById("settings").classList.add("open");
+  setSyncStatus("err", "설정 필요");
+  // Render empty filterbar/stats so the page isn't blank
+  items = [];
+  render();
+}
+</script>
+</body>
+</html>
